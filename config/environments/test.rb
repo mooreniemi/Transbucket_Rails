@@ -46,6 +46,7 @@ Rails.application.configure do
   config.active_support.deprecation = :stderr
 
   # Fixed keys so specs can store encrypted IP addresses (ContentEvent).
+  config.x.content_event_store_ips = true
   config.active_record.encryption.primary_key = 'test-primary-key-0123456789abcdef'
   config.active_record.encryption.deterministic_key = 'test-deterministic-key-0123456789'
   config.active_record.encryption.key_derivation_salt = 'test-key-derivation-salt-0123456'

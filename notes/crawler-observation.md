@@ -29,8 +29,9 @@ require separate address verification before treating them as trusted.
 
 The existing content-event recorder now stores bounded request headers and
 the referrer host (no path/query), plus the browser webdriver hint. Optional
-anonymous IP storage from the earlier branch remains disabled unless all three
-AR_ENCRYPTION_* environment keys are deliberately configured. This deployment
+anonymous IP storage from the earlier branch remains disabled unless
+CONTENT_EVENT_STORE_IPS=true and all three AR_ENCRYPTION_* environment keys
+are deliberately configured. This deployment
 does not create encryption keys or enable address storage. Existing report,
 lookup and purge tasks support that optional feature; retaining encrypted raw
 addresses would require explicitly deciding retention and scheduling the purge.

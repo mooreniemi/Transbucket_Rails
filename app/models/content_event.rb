@@ -23,6 +23,8 @@ class ContentEvent < ActiveRecord::Base
   # Storing an address needs the encryption keys; without them it is skipped, so
   # a missing key never costs us the event itself.
   def self.ip_address_storable?
+    return false unless Rails.configuration.x.content_event_store_ips
+
     keys = ActiveRecord::Encryption.config
     keys.primary_key.present? && keys.deterministic_key.present? && keys.key_derivation_salt.present?
   end

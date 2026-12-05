@@ -24,6 +24,7 @@ module Transbucket
     # slow down until this is on; set RACK_ATTACK_ENFORCE=true to start answering
     # 429. Specs switch it on per example.
     config.x.rack_attack_enforce = ENV['RACK_ATTACK_ENFORCE'] == 'true'
+    config.x.content_event_store_ips = ENV['CONTENT_EVENT_STORE_IPS'] == 'true'
 
     # Raw IP addresses of anonymous visitors are stored encrypted (ContentEvent).
     # Without these keys no address is stored at all. Generate each with

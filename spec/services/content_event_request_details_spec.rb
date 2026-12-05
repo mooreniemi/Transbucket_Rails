@@ -50,6 +50,14 @@ describe ContentEventRequestDetails do
     expect(described_class.for(request_with, anonymous: true)).not_to have_key(:ip_address)
   end
 
+  it 'requires explicit address collection opt-in even when keys exist' do
+    original = Rails.configuration.x.content_event_store_ips
+    Rails.configuration.x.content_event_store_ips = false
+    expect(described_class.for(request_with, anonymous: true)).not_to have_key(:ip_address)
+  ensure
+    Rails.configuration.x.content_event_store_ips = original
+  end
+
   it 'copes with a request that offers none of this (a bare double)' do
     expect(described_class.for(double(remote_ip: '203.0.113.8'), anonymous: true)).to include(ip_address: '203.0.113.8', user_agent: nil)
   end

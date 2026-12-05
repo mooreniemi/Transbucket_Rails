@@ -16,6 +16,19 @@ RSpec.describe 'Pin-list activity tracking', js: true, fake_images: true do
     end
   end
 
+  it 'tells us when the browser is driven by automation, and keeps who it was for an anonymous visitor' do
+    surgeon = pin.surgeon || create(:surgeon)
+    visit "/en/surgeons/#{surgeon.id}"
+
+    wait_for_event(content_type: 'Surgeon', content_id: surgeon.id, event_type: 'view')
+
+    event = ContentEvent.find_by(content_type: 'Surgeon', content_id: surgeon.id, event_type: 'view')
+    expect(event.user_id).to be_nil
+    expect(event.client_context).to include('webdriver' => 'yes') # Selenium announces itself
+    expect(event.user_agent).to include('Chrome')
+    expect(event.ip_address).to eq('127.0.0.1')
+  end
+
   it 'records a real Pin card impression, open, and detail view' do
     login_as(user, scope: :user)
 

@@ -397,6 +397,8 @@ GEM
     public_suffix (6.0.2)
     racc (1.8.1)
     rack (2.2.24)
+    rack-attack (6.8.0)
+      rack (>= 1.0, < 4)
     rack-mini-profiler (3.3.1)
       rack (>= 1.2.0)
     rack-session (1.0.2)
@@ -667,6 +669,7 @@ DEPENDENCIES
   phony_rails (~> 0.15)
   pry (~> 0.16)
   pry-rescue
+  rack-attack
   rack-mini-profiler (~> 3.1)
   rails (= 8.1.4)
   rails-controller-testing

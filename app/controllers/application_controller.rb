@@ -10,6 +10,7 @@ class ApplicationController < ActionController::Base
   # first would make a valid login submit an already-invalid token.
   protect_from_forgery with: :exception, prepend: true
   before_action :configure_permitted_parameters, if: :devise_controller?
+  after_action :observe_account_activity
 
   def after_sign_in_path_for(resource_or_scope)
     pins_path
@@ -30,6 +31,17 @@ class ApplicationController < ActionController::Base
   end
 
   protected
+
+  def observe_account_activity
+    return unless user_signed_in?
+
+    context = if params[:controller] == 'content_events' && params[:client_context].respond_to?(:permit)
+      params[:client_context].permit(:webdriver).to_h
+    else
+      {}
+    end
+    AccountActivityObserver.record(request: request, user: current_user, client_context: context)
+  end
 
   def redirect_canonical_host
     return unless Rails.env.production?

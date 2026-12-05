@@ -24,6 +24,40 @@ describe ContentEventRecorder do
     expect(event.network_hash).not_to include('203.0.113.8')
   end
 
+  describe 'who sent the request' do
+    let(:procedure) { create(:procedure) }
+    let(:full_request) do
+      ActionDispatch::TestRequest.create('REMOTE_ADDR' => '203.0.113.8', 'HTTP_USER_AGENT' => 'ScraperBot/2.0', 'HTTP_ACCEPT_LANGUAGE' => 'ja', 'HTTP_REFERER' => 'https://example.org/somewhere')
+    end
+
+    def record_as(user, request)
+      described_class.record(request: request, current_user: user, locale: :en, content_type: 'Procedure', content_id: procedure.id, event_type: 'view', visitor_id: 'browser-only-id')
+    end
+
+    it 'keeps the user agent, language, referrer host and an encrypted IP address for an anonymous visitor' do
+      record_as(nil, full_request)
+
+      event = ContentEvent.last
+      expect(event).to have_attributes(user_agent: 'ScraperBot/2.0', accept_language: 'ja', referrer_host: 'example.org', ip_address: '203.0.113.8')
+      stored = ContentEvent.connection.select_value("select ip_address from content_events where id = #{event.id}")
+      expect(stored).not_to include('203.0.113.8')
+      expect(ContentEvent.where(ip_address: '203.0.113.8')).to eq([event])
+    end
+
+    it 'keeps no IP address for a signed-in member' do
+      record_as(create(:user), full_request)
+
+      expect(ContentEvent.last).to have_attributes(ip_address: nil, user_agent: 'ScraperBot/2.0')
+    end
+
+    it 'still records the event when the request details cannot be stored' do
+      allow(ContentEvent).to receive(:ip_address_storable?).and_return(false)
+
+      expect(record_as(nil, full_request)).to be(true)
+      expect(ContentEvent.last).to have_attributes(ip_address: nil, user_agent: 'ScraperBot/2.0')
+    end
+  end
+
   it 'records a click on a navigation target without needing a record to exist' do
     expect(described_class.record(
       request: request, current_user: nil, locale: :en,

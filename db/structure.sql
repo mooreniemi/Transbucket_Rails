@@ -120,7 +120,11 @@ CREATE TABLE public.content_events (
     locale character varying(10),
     occurred_at timestamp without time zone NOT NULL,
     client_context jsonb DEFAULT '{}'::jsonb NOT NULL,
-    event_context jsonb DEFAULT '{}'::jsonb NOT NULL
+    event_context jsonb DEFAULT '{}'::jsonb NOT NULL,
+    user_agent character varying(300),
+    accept_language character varying(100),
+    referrer_host character varying(100),
+    ip_address character varying
 );
 
 
@@ -1499,6 +1503,42 @@ ALTER TABLE ONLY public.procedure_translations
     ADD CONSTRAINT fk_rails_638de91f37 FOREIGN KEY (procedure_id) REFERENCES public.procedures(id);
 
 
+-- Suspicious activity review evidence
+
+CREATE TABLE public.suspicious_activities (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    reason character varying NOT NULL,
+    window_started_at timestamp(6) without time zone NOT NULL,
+    observed_count integer NOT NULL,
+    threshold integer NOT NULL,
+    period_seconds integer NOT NULL,
+    user_agent character varying(300),
+    request_target character varying(100),
+    reviewed_at timestamp(6) without time zone,
+    reviewed_by_id bigint,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+CREATE SEQUENCE public.suspicious_activities_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE public.suspicious_activities_id_seq OWNED BY public.suspicious_activities.id;
+
+ALTER TABLE ONLY public.suspicious_activities ALTER COLUMN id SET DEFAULT nextval('public.suspicious_activities_id_seq'::regclass);
+
+ALTER TABLE ONLY public.suspicious_activities
+    ADD CONSTRAINT suspicious_activities_pkey PRIMARY KEY (id);
+
+CREATE UNIQUE INDEX index_suspicious_activities_on_account_window ON public.suspicious_activities USING btree (user_id, reason, window_started_at);
+
+CREATE INDEX index_suspicious_activities_on_reviewed_at_and_created_at ON public.suspicious_activities USING btree (reviewed_at, created_at);
+
 --
 -- PostgreSQL database dump complete
 --
@@ -1670,5 +1710,9 @@ INSERT INTO schema_migrations (version) VALUES ('20261005000000');
 
 INSERT INTO schema_migrations (version) VALUES ('20261005000100');
 
+INSERT INTO schema_migrations (version) VALUES ('20261028000000');
+
 INSERT INTO schema_migrations (version) VALUES ('20261205000000');
+
+INSERT INTO schema_migrations (version) VALUES ('20261205010000');
 

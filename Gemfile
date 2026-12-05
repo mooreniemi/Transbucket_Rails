@@ -115,8 +115,8 @@ gem 'font-awesome-rails'
 
 gem 'sitemap_generator'
 
-# TODO blocking ips, bots, etc
-# gem 'rack-attack'
+# Slows down abusive request rates (config/initializers/rack_attack.rb)
+gem 'rack-attack'
 
 # in some environments we turn "down" logging
 gem 'lograge'

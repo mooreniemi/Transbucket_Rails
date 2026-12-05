@@ -74,7 +74,9 @@
       viewport_bucket: width < 768 ? 'small' : width < 1200 ? 'medium' : 'large',
       beacon: navigator.sendBeacon ? 'yes' : 'no', fetch: window.fetch ? 'yes' : 'no',
       webp: 'unknown', avif: 'unknown', save_data: connection.saveData ? 'yes' : 'no',
-      connection_type: connection.effectiveType || 'unknown'
+      connection_type: connection.effectiveType || 'unknown',
+      // Browsers driven by automation (headless scrapers, test tools) say so.
+      webdriver: navigator.webdriver ? 'yes' : 'no'
     };
   }
 

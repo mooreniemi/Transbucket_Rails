@@ -20,8 +20,17 @@ module Transbucket
     # Google's ad script. Specs point this at a stand-in so they never call Google.
     config.x.ad_script_src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
 
-    # TODO include blocking ips for bad users
-    # config.middleware.use Rack::Attack
+    # Rack::Attack (config/initializers/rack_attack.rb) only logs what it would
+    # slow down until this is on; set RACK_ATTACK_ENFORCE=true to start answering
+    # 429. Specs switch it on per example.
+    config.x.rack_attack_enforce = ENV['RACK_ATTACK_ENFORCE'] == 'true'
+
+    # Raw IP addresses of anonymous visitors are stored encrypted (ContentEvent).
+    # Without these keys no address is stored at all. Generate each with
+    # `bin/rails db:encryption:init`.
+    config.active_record.encryption.primary_key = ENV['AR_ENCRYPTION_PRIMARY_KEY']
+    config.active_record.encryption.deterministic_key = ENV['AR_ENCRYPTION_DETERMINISTIC_KEY']
+    config.active_record.encryption.key_derivation_salt = ENV['AR_ENCRYPTION_KEY_DERIVATION_SALT']
 
     config.action_controller.page_cache_directory = "#{Rails.root}/public/page_cache"
 

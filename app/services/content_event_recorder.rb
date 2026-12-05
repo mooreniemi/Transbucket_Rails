@@ -110,7 +110,7 @@ class ContentEventRecorder
       attributes[:visitor_hash] = visitor_hash
       attributes[:network_hash] = network_hash
     end
-    attributes
+    attributes.merge(ContentEventRequestDetails.for(@request, anonymous: @current_user.nil?))
   end
 
   # Only the page and a known status are stored for an ad slot, whatever the

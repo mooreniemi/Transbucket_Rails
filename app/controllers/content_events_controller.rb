@@ -52,7 +52,7 @@ class ContentEventsController < ApplicationController
   end
 
   def client_context
-    allowlisted_context(:client_context, %w[device_class browser_family browser_major os_family viewport_bucket beacon fetch webp avif save_data connection_type])
+    allowlisted_context(:client_context, %w[device_class browser_family browser_major os_family viewport_bucket beacon fetch webp avif save_data connection_type webdriver])
   end
 
   def event_context

@@ -49,6 +49,7 @@ Rails.application.routes.draw do
     get 'by_user' => 'pins#by_user', :as => 'by'
     get 'pins' => 'pins#index'
     get 'queendom' => 'pins#admin'
+    resources :suspicious_activities, only: [:index, :update]
 
     get 'about' => 'pages#about'
     get 'terms' => 'pages#terms'

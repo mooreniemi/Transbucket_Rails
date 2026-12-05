@@ -19,6 +19,18 @@ describe ContentEventsController, type: :controller do
       expect(cookies.signed[:content_event_visitor_id]).to be_present
     end
 
+    it 'keeps the automation flag from the browser and the user agent and address from the request' do
+      procedure = create(:procedure)
+      request.headers['User-Agent'] = 'HeadlessScraper/1.0'
+      request.headers['Accept-Language'] = 'sv'
+      request.env['REMOTE_ADDR'] = '203.0.113.77'
+
+      post :create, params: { locale: :en, content_type: 'Procedure', content_id: procedure.id, event_type: 'view', client_context: { webdriver: 'yes', device_class: 'desktop' } }
+
+      expect(ContentEvent.last.client_context).to include('webdriver' => 'yes', 'device_class' => 'desktop')
+      expect(ContentEvent.last).to have_attributes(user_agent: 'HeadlessScraper/1.0', accept_language: 'sv', ip_address: '203.0.113.77')
+    end
+
     it 'records a directory row open with its position and sort mode' do
       surgeon = create(:surgeon)
 

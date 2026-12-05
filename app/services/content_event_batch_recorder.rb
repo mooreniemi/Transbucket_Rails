@@ -73,7 +73,7 @@ class ContentEventBatchRecorder
       attributes[:visitor_hash] = visitor_hash
       attributes[:network_hash] = network_hash
     end
-    attributes
+    attributes.merge(ContentEventRequestDetails.for(@request, anonymous: @current_user.nil?))
   end
 
   def visitor_hash

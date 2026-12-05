@@ -20,6 +20,19 @@ describe ContentEventBatchRecorder do
     expect(ContentEvent.find_by(content_id: second_pin.id).event_context).to include('rank' => '2')
   end
 
+  it 'keeps who sent the batch on each impression, with an encrypted IP only for an anonymous visitor' do
+    pin = create(:pin)
+    request = ActionDispatch::TestRequest.create('REMOTE_ADDR' => '203.0.113.8', 'HTTP_USER_AGENT' => 'ScraperBot/2.0')
+    events = [{ content_type: 'Pin', content_id: pin.id, event_type: 'impression', event_context: { rank: '1' } }]
+
+    described_class.record_impressions(request: request, current_user: nil, locale: :en, visitor_id: 'browser', client_context: {}, events: events)
+    described_class.record_impressions(request: request, current_user: create(:user), locale: :en, visitor_id: nil, client_context: {}, events: events)
+
+    anonymous, member = ContentEvent.order(:id).to_a
+    expect(anonymous).to have_attributes(user_agent: 'ScraperBot/2.0', ip_address: '203.0.113.8')
+    expect(member).to have_attributes(user_agent: 'ScraperBot/2.0', ip_address: nil)
+  end
+
   it 'deduplicates repeated Pins within one batch' do
     pin = create(:pin)
 

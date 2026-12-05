@@ -2,6 +2,7 @@
 <h1>Possible scraping activity</h1>
 <p class="lead">Accounts to review, not confirmed scrapers. No accounts are automatically restricted.</p>
 <p>High rates, declared crawlers and browser automation can have legitimate explanations.</p>
+<p>Marking a group reviewed also covers its earlier flags. Evidence recorded afterwards stays unreviewed.</p>
 <p class="text-muted">Latest 100 <%= @reviewed ? 'reviewed' : 'unreviewed' %> account/reason groups from the last 30 days. Counters run per web process and reset on restart, so this is not a complete request history.</p>
 <ul class="nav nav-pills"><li class="<%= 'active' unless @reviewed %>"><%= link_to 'Unreviewed', suspicious_activities_path %></li><li class="<%= 'active' if @reviewed %>"><%= link_to 'Reviewed', suspicious_activities_path(reviewed: '1') %></li></ul>
 <% if @activities.empty? %>
@@ -9,16 +10,16 @@
 <% else %>
   <div class="table-responsive">
     <table class="table table-striped">
-      <thead><tr><th>Account</th><th>Evidence</th><th>Window (UTC)</th><th>Request</th><th>User agent (unverified)</th><th>Review</th></tr></thead>
+      <thead><tr><th>Account</th><th>Evidence</th><th>Detected (UTC)</th><th>Request</th><th>User agent (unverified)</th><th>Review</th></tr></thead>
       <tbody>
         <% @activities.each do |activity| %>
           <tr>
-            <td><strong><%= activity.user&.username || 'Deleted account' %></strong> (#<%= activity.user_id %>)<br><%= link_to 'Trust roles', trust_grants_path(query: activity.user.username) if activity.user && activity.user.username.length >= 3 %></td>
+            <td><strong><%= activity.user&.username.presence || (activity.user ? 'Unnamed account' : 'Deleted account') %></strong> (#<%= activity.user_id %>)<br><%= link_to 'Trust roles', trust_grants_path(query: activity.user.username) if activity.user&.username.to_s.length >= 3 %></td>
             <td><%= SuspiciousActivity::REASONS.fetch(activity.reason) %><br>
               <% if activity.reason == 'automation_signal' %>Client declared automation; not verified.
               <% else %>At least <%= activity.observed_count %> requests in a <%= activity.period_seconds %>-second window (threshold <%= activity.threshold %>).<% end %>
             </td>
-            <td><time datetime="<%= activity.window_started_at.utc.iso8601 %>"><%= activity.window_started_at.utc.strftime('%b %-d, %H:%M:%S') %></time></td>
+            <td><time datetime="<%= activity.created_at.utc.iso8601 %>"><%= activity.created_at.utc.strftime('%b %-d, %H:%M:%S') %></time></td>
             <td><%= activity.request_target %></td>
             <td style="max-width: 24rem; overflow-wrap: anywhere;"><%= activity.user_agent %></td>
             <td><% if activity.reviewed_at %>Reviewed by <%= activity.reviewed_by&.username || 'deleted admin' %> at <%= activity.reviewed_at.utc.iso8601 %>

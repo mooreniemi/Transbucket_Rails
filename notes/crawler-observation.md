@@ -44,8 +44,9 @@ of that setting. No additional paid monitoring or services are needed.
 
 Schedule `rake content_events:prune_observation_data` daily to clear request
 metadata after 30 days and flags after 90 days. Original activity events remain.
-The current privacy page's logs section should also disclose that security
-evidence can be associated with a signed-in account before shipping.
+The privacy page's logs section now discloses that security evidence can be
+associated with a signed-in account. Request metadata retention only becomes
+operational once the daily cleanup task is scheduled and verified.
 
 Deploy the additive migrations before code starts recording the new fields:
 run `bundle exec ruby script/prepare_activity_schema.rb` from the reviewed

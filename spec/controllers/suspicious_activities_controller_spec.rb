@@ -74,4 +74,23 @@ describe SuspiciousActivitiesController, type: :controller do
     patch :update, params: { locale: 'en', id: activity.id }
     expect(activity.reload.reviewed_by_id).to eq(admin.id)
   end
+
+  it 'keeps evidence that arrived after the displayed flag unreviewed' do
+    later = activity.dup
+    later.created_at = 1.minute.from_now
+    later.window_started_at = 1.minute.from_now
+    later.save!
+    sign_in(admin)
+    patch :update, params: { locale: 'en', id: activity.id }
+    expect(activity.reload.reviewed_at).to be_present
+    expect(later.reload.reviewed_at).to be_nil
+  end
+
+  it 'renders legacy accounts with a missing username' do
+    member.update_column(:username, nil)
+    sign_in(admin)
+    get :index, params: { locale: 'en' }
+    expect(response.status).to eq(200)
+    expect(response.body).to include('Unnamed account')
+  end
 end

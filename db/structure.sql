@@ -1359,6 +1359,13 @@ CREATE INDEX index_pins_on_user_id ON public.pins USING btree (user_id);
 
 
 --
+-- Name: index_preferences_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_preferences_on_user_id ON public.preferences USING btree (user_id);
+
+
+--
 -- Name: index_procedure_translations_on_locale_and_name; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1662,4 +1669,6 @@ INSERT INTO schema_migrations (version) VALUES ('20261004000000');
 INSERT INTO schema_migrations (version) VALUES ('20261005000000');
 
 INSERT INTO schema_migrations (version) VALUES ('20261005000100');
+
+INSERT INTO schema_migrations (version) VALUES ('20261205000000');
 

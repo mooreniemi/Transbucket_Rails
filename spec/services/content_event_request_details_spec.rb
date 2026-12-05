@@ -58,6 +58,13 @@ describe ContentEventRequestDetails do
     Rails.configuration.x.content_event_store_ips = original
   end
 
+  it 'still records request details with opt-in on but encryption keys missing' do
+    keys = ActiveRecord::Encryption::Config.new
+    allow(ActiveRecord::Encryption).to receive(:config).and_return(keys)
+    expect(ContentEvent.ip_address_storable?).to be_falsey
+    expect(described_class.for(request_with, anonymous: true)).not_to have_key(:ip_address)
+  end
+
   it 'copes with a request that offers none of this (a bare double)' do
     expect(described_class.for(double(remote_ip: '203.0.113.8'), anonymous: true)).to include(ip_address: '203.0.113.8', user_agent: nil)
   end

@@ -97,4 +97,11 @@ describe 'Rack::Attack rate limits', type: :request do
     request = Rack::Attack::Request.new('HTTP_USER_AGENT' => "bot\xFF\x00".b)
     expect(Rack::Attack.client_agent(request)).to eq('bot')
   end
+
+  it 'does not mistake Cubot phones for crawler declarations' do
+    expect('Mozilla/5.0 (Linux; Android 12; CUBOT KingKong)').not_to match(Rack::Attack::AUTOMATION_AGENT)
+    %w[Scrapy/2.0 python-urllib/3 Go-http-client/1.1 Googlebot/2.1].each do |agent|
+      expect(agent).to match(Rack::Attack::AUTOMATION_AGENT)
+    end
+  end
 end

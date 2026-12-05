@@ -26,7 +26,7 @@ class ContentEvent < ActiveRecord::Base
     return false unless Rails.configuration.x.content_event_store_ips
 
     keys = ActiveRecord::Encryption.config
-    keys.primary_key.present? && keys.deterministic_key.present? && keys.key_derivation_salt.present?
+    keys.has_primary_key? && keys.has_deterministic_key? && keys.has_key_derivation_salt?
   end
 
   private

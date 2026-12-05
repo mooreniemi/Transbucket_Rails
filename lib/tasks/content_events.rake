@@ -1,4 +1,13 @@
 namespace :content_events do
+  desc 'Clear request metadata after 30 days and activity flags after 90 days; schedule daily'
+  task prune_observation_data: :environment do
+    ContentEvent.where('occurred_at < ?', 30.days.ago).
+      where('user_agent IS NOT NULL OR accept_language IS NOT NULL OR referrer_host IS NOT NULL OR ip_address IS NOT NULL').
+      in_batches(of: 1000).update_all(user_agent: nil, accept_language: nil, referrer_host: nil, ip_address: nil)
+    SuspiciousActivity.where('created_at < ?', 90.days.ago).in_batches(of: 1000).delete_all
+    puts 'Expired request metadata and activity flags cleared; content events preserved.'
+  end
+
   desc 'Anonymous traffic by day and user agent, to spot crawlers: rake content_events:traffic_report[days]'
   task :traffic_report, [:days] => :environment do |_task, args|
     days = (args[:days] || 14).to_i

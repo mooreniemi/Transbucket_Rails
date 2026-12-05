@@ -14,7 +14,7 @@ require 'openssl'
 class Rack::Attack
   PAGE_REQUEST = ->(req) { (req.get? || req.head?) && !req.path.match?(%r{\A/(assets|packs|system|test_files\d*)/}) }
   # A declaration or automation hint, never proof of a crawler's identity.
-  AUTOMATION_AGENT = /bot\b|crawler|spider|HeadlessChrome|python-requests|curl\/|wget\//i
+  AUTOMATION_AGENT = /(?:\b(?!cubot\b)[a-z0-9_-]*bot\b|crawler|spider|HeadlessChrome|python-requests|python-urllib|Scrapy\/|Go-http-client|curl\/|wget\/)/i
   # period is in seconds.
   RULES = {
     # A person reads a handful of surgeon pages a minute, a scraper hundreds.
@@ -78,6 +78,6 @@ class Rack::Attack
       name.start_with?('throttle') ? 'throttled' : 'would throttle'
     end
     Rails.logger.warn("[rack-attack] #{verb} #{request.env['rack.attack.matched']} network=#{network_identifier(request)} " \
-      "limit=#{data[:limit]}/#{data[:period]}s path=#{request.path.inspect} ua=#{client_agent(request).first(200).inspect}")
+      "limit=#{data[:limit]}/#{data[:period]}s path=#{request.path.first(200).inspect} ua=#{client_agent(request).first(200).inspect}")
   end
 end

@@ -17,8 +17,10 @@ Flags are stored only on a threshold crossing (one account/rule/window), rather
 than storing every request. Ordinary request counters use a bounded in-process
 cache shared with Rack::Attack; they reset on restart and are not aggregated
 across web processes. Distributed or deliberately slow scraping can evade them.
-The admin list covers the newest 100 flags in 30 days; this display limit is not
-a deletion/retention policy for persisted evidence.
+The admin list covers the newest 100 account/reason groups in 30 days, using
+the latest evidence for each. Automation declarations generate at most one
+flag per account per day. Marking a group reviewed covers evidence up to the
+displayed row and preserves earlier reviewers and any newer evidence.
 
 Anonymous request-rate signals and crawler declarations go to existing app
 logs, rate-limited per network and agent. The log uses a daily HMAC network
@@ -40,7 +42,16 @@ RACK_ATTACK_ENFORCE defaults to false: global/network rate rules only observe.
 Do not enable it as part of deployment. Account flags never enforce regardless
 of that setting. No additional paid monitoring or services are needed.
 
-Deploy the additive migrations before code starts recording the new fields.
+Schedule `rake content_events:prune_observation_data` daily to clear request
+metadata after 30 days and flags after 90 days. Original activity events remain.
+The current privacy page's logs section should also disclose that security
+evidence can be associated with a signed-in account before shipping.
+
+Deploy the additive migrations before code starts recording the new fields:
+run `bundle exec ruby script/prepare_activity_schema.rb` from the reviewed
+checkout with the target DATABASE_URL supplied only in the environment. This
+does not load the application, limits lock waits, and records each migration
+transactionally. It is deliberately separate from pushing the new app code.
 Re-run the repository's exact-commit CI and authenticated staging smoke gates
 before production. Verify admin authorization, normal sign-in, and a synthetic
 staging flag. Leave actual production traffic untouched during tests.

@@ -1,9 +1,11 @@
+<% title 'Possible scraping activity' %>
 <h1>Possible scraping activity</h1>
-<p>Accounts to review, not confirmed scrapers. High rates, declared crawlers and browser automation can have legitimate explanations. No accounts are automatically restricted.</p>
-<p>Latest 100 <%= @reviewed ? 'reviewed' : 'unreviewed' %> flags from the last 30 days. Counters run per web process and reset on restart, so this is not a complete request history.</p>
-<p><%= link_to 'Unreviewed', suspicious_activities_path %> | <%= link_to 'Reviewed', suspicious_activities_path(reviewed: '1') %></p>
+<p class="lead">Accounts to review, not confirmed scrapers. No accounts are automatically restricted.</p>
+<p>High rates, declared crawlers and browser automation can have legitimate explanations.</p>
+<p class="text-muted">Latest 100 <%= @reviewed ? 'reviewed' : 'unreviewed' %> account/reason groups from the last 30 days. Counters run per web process and reset on restart, so this is not a complete request history.</p>
+<ul class="nav nav-pills"><li class="<%= 'active' unless @reviewed %>"><%= link_to 'Unreviewed', suspicious_activities_path %></li><li class="<%= 'active' if @reviewed %>"><%= link_to 'Reviewed', suspicious_activities_path(reviewed: '1') %></li></ul>
 <% if @activities.empty? %>
-  <p>No matching activity flags. This does not establish that all traffic is human.</p>
+  <p class="text-muted">No matching activity flags. This does not establish that all traffic is human.</p>
 <% else %>
   <div class="table-responsive">
     <table class="table table-striped">
@@ -11,16 +13,16 @@
       <tbody>
         <% @activities.each do |activity| %>
           <tr>
-            <td><%= activity.user&.username || 'Deleted account' %> (#<%= activity.user_id %>)<br><%= link_to 'Account tools', trust_grants_path(query: activity.user&.username) if activity.user %></td>
+            <td><strong><%= activity.user&.username || 'Deleted account' %></strong> (#<%= activity.user_id %>)<br><%= link_to 'Trust roles', trust_grants_path(query: activity.user.username) if activity.user && activity.user.username.length >= 3 %></td>
             <td><%= SuspiciousActivity::REASONS.fetch(activity.reason) %><br>
               <% if activity.reason == 'automation_signal' %>Client declared automation; not verified.
               <% else %>At least <%= activity.observed_count %> requests in a <%= activity.period_seconds %>-second window (threshold <%= activity.threshold %>).<% end %>
             </td>
-            <td><%= activity.window_started_at.utc.iso8601 %></td>
+            <td><time datetime="<%= activity.window_started_at.utc.iso8601 %>"><%= activity.window_started_at.utc.strftime('%b %-d, %H:%M:%S') %></time></td>
             <td><%= activity.request_target %></td>
-            <td><%= activity.user_agent %></td>
+            <td style="max-width: 24rem; overflow-wrap: anywhere;"><%= activity.user_agent %></td>
             <td><% if activity.reviewed_at %>Reviewed by <%= activity.reviewed_by&.username || 'deleted admin' %> at <%= activity.reviewed_at.utc.iso8601 %>
-              <% else %><%= button_to 'Mark reviewed', suspicious_activity_path(activity), method: :patch %><% end %></td>
+              <% else %><%= button_to 'Mark reviewed', suspicious_activity_path(activity), method: :patch, class: 'btn btn-default btn-sm' %><% end %></td>
           </tr>
         <% end %>
       </tbody>

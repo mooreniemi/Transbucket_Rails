@@ -11,7 +11,7 @@ class AccountActivityObserver
     rules << ['surgeon_rate', 40, 60] if page && request.path_parameters[:controller] == 'surgeons' && request.path_parameters[:action] == 'show'
     agent = Rack::Attack.client_agent(request)
     if agent.match?(Rack::Attack::AUTOMATION_AGENT) || client_context['webdriver'] == 'yes'
-      rules << ['automation_signal', 0, 3600]
+      rules << ['automation_signal', 0, 86_400]
     end
     now = Time.current
     rules.each do |reason, threshold, period|

@@ -44,4 +44,34 @@ describe SuspiciousActivitiesController, type: :controller do
     get :index, params: { locale: 'en', reviewed: '1' }
     expect(assigns(:activities)).to include(activity)
   end
+
+  it 'shows the latest evidence per account and reason instead of repeated rows' do
+    newer = activity.dup
+    newer.created_at = 1.minute.from_now
+    newer.window_started_at = 1.minute.from_now
+    newer.save!
+    sign_in(admin)
+    get :index, params: { locale: 'en' }
+    expect(assigns(:activities).to_a).to eq([newer])
+    patch :update, params: { locale: 'en', id: newer.id }
+    expect(activity.reload.reviewed_by_id).to eq(admin.id)
+    expect(newer.reload.reviewed_by_id).to eq(admin.id)
+  end
+
+  it 'preserves the original reviewer if an admin submits a stale page' do
+    first = create(:user, admin: true)
+    activity.update!(reviewed_at: 1.hour.ago, reviewed_by: first)
+    sign_in(admin)
+    patch :update, params: { locale: 'en', id: activity.id }
+    expect(activity.reload.reviewed_by_id).to eq(first.id)
+  end
+
+  it 'allows review after the account has been deleted' do
+    member.delete
+    sign_in(admin)
+    get :index, params: { locale: 'en' }
+    expect(response.body).to include('Deleted account')
+    patch :update, params: { locale: 'en', id: activity.id }
+    expect(activity.reload.reviewed_by_id).to eq(admin.id)
+  end
 end

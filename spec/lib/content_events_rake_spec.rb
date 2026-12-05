@@ -59,4 +59,16 @@ describe 'content_events rake tasks' do
     expect(old.reload).to have_attributes(ip_address: nil, user_agent: 'ScraperBot/2.0')
     expect(recent.reload.ip_address).to eq('203.0.113.9')
   end
+
+  it 'expires request metadata and old review flags while preserving activity events' do
+    old = event(user_agent: 'Crawler', accept_language: 'en', referrer_host: 'example.org', occurred_at: 40.days.ago)
+    recent = event(user_agent: 'RecentBrowser')
+    user = create(:user)
+    old_flag = SuspiciousActivity.create!(user: user, reason: 'automation_signal', window_started_at: 100.days.ago,
+      observed_count: 1, threshold: 0, period_seconds: 86_400, created_at: 100.days.ago)
+    expect(run_task('content_events:prune_observation_data')).to include('content events preserved')
+    expect(old.reload).to have_attributes(user_agent: nil, accept_language: nil, referrer_host: nil)
+    expect(recent.reload.user_agent).to eq('RecentBrowser')
+    expect(SuspiciousActivity.exists?(old_flag.id)).to eq(false)
+  end
 end
